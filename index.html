@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Ivan Prozorov · Video & Editing. Commercial edits, beauty films and short-form brand videos.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NOTZkiCENZsi+UqlAibdduQYRrvOE1AGp2kS2nUR9aQ='; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-SsFdoMnO9nHTwhGAdYdp/gF5TaQLQ1csO3Iy/vQMTiY='; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#111311">
   <title>Ivan Prozorov · Projects</title>
@@ -33,6 +33,10 @@
     .frame video, .preview, .preview img { display:block; width:100%; height:100%; }
     .frame video { object-fit:contain; }
     .frame.enhanced:not(.started) video { visibility:hidden; }
+    .frame.enhanced video.hover-video { position:absolute; inset:0; visibility:visible; opacity:0; pointer-events:none; }
+    .frame.enhanced.is-previewing video.hover-video { opacity:1; }
+    .frame.is-previewing .preview { background:transparent; }
+    .frame.is-previewing .preview img { opacity:0; }
     .preview { position:absolute; inset:0; padding:0; border:0; background:#090b09; color:#fff; cursor:pointer; }
     .preview img { object-fit:contain; }
     .duration { position:absolute; right:14px; bottom:19px; padding:2px 7px; border-radius:4px; background:#111311c7; font-size:11px; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
@@ -432,6 +436,68 @@
     let bodyStyle = null;
     let nativeSession = false;
 
+    const hoverCapability = matchMedia('(hover:hover) and (pointer:fine)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
+    // One shared video is attached and given a source only after a mouse enters a card.
+    const hoverVideo = document.createElement('video');
+    hoverVideo.className = 'hover-video';
+    hoverVideo.muted = true;
+    hoverVideo.defaultMuted = true;
+    hoverVideo.playsInline = true;
+    hoverVideo.loop = true;
+    hoverVideo.preload = 'none';
+    hoverVideo.setAttribute('aria-hidden','true');
+    let activePreview = null;
+
+    function canPreview() {
+      return hoverCapability.matches && !reducedMotion.matches && !document.hidden && !viewer.open;
+    }
+
+    function stopPreview() {
+      const previous = activePreview;
+      activePreview = null;
+      if (previous) {
+        previous.frame.classList.remove('is-previewing');
+        hoverVideo.removeEventListener('playing',previous.ready);
+        if (previous.frameRequest !== null && hoverVideo.cancelVideoFrameCallback) {
+          hoverVideo.cancelVideoFrameCallback(previous.frameRequest);
+        }
+      }
+      hoverVideo.pause();
+      if (hoverVideo.hasAttribute('src')) {
+        hoverVideo.removeAttribute('src');
+        hoverVideo.load();
+      }
+      hoverVideo.remove();
+    }
+
+    function startPreview(project,event) {
+      if (event.pointerType !== 'mouse' || !canPreview() || !allowedClips.has(project.dataset.project)) return;
+      stopPreview();
+      const session = { frame:project.querySelector('.frame'), ready:null, frameRequest:null };
+      activePreview = session;
+      const reveal = () => {
+        if (activePreview === session && canPreview() && session.frame.matches(':hover') && hoverVideo.readyState >= 2) {
+          session.frame.classList.add('is-previewing');
+        }
+      };
+      session.ready = () => {
+        if (activePreview !== session) return;
+        // Keep the poster until a decoded video frame is ready to be presented.
+        if (hoverVideo.requestVideoFrameCallback) session.frameRequest = hoverVideo.requestVideoFrameCallback(reveal);
+        else reveal();
+      };
+      hoverVideo.addEventListener('playing',session.ready,{once:true});
+      session.frame.append(hoverVideo);
+      hoverVideo.src = new URL(project.dataset.project+'.mp4',window.location.href).href;
+      const playing = hoverVideo.play();
+      if (playing) playing.catch(() => { if (activePreview === session) stopPreview(); });
+    }
+    hoverVideo.addEventListener('error',stopPreview);
+    document.addEventListener('visibilitychange',() => { if (document.hidden) stopPreview(); });
+    hoverCapability.addEventListener('change',stopPreview);
+    reducedMotion.addEventListener('change',stopPreview);
+
     function startPlayback() {
       status.textContent = 'Loading video…';
       retryButton.hidden = true;
@@ -444,6 +510,7 @@
     function openViewer(project, preview) {
       const slug = project.dataset.project;
       if (!allowedClips.has(slug) || viewer.open) return;
+      stopPreview();
       opener = preview;
       pagePosition = { x:window.scrollX, y:window.scrollY };
       bodyStyle = { position:document.body.style.position, top:document.body.style.top, left:document.body.style.left, width:document.body.style.width, overflow:document.body.style.overflow };
@@ -452,7 +519,11 @@
       title.textContent = label;
       player.setAttribute('aria-label', label);
       player.poster = new URL(slug+'.jpg',window.location.href).href;
+      player.muted = false;
+      player.volume = 1;
       player.src = new URL(slug+'.mp4',window.location.href).href;
+      player.load();
+      player.currentTime = 0;
       viewer.showModal();
       closeButton.focus({ preventScroll:true });
       startPlayback();
@@ -485,6 +556,10 @@
       const preview = frame.querySelector('.preview');
       frame.classList.add('enhanced');
       preview.hidden = false;
+      frame.addEventListener('pointerenter',event => startPreview(project,event));
+      frame.addEventListener('pointerleave',() => {
+        if (activePreview && activePreview.frame === frame) stopPreview();
+      });
       project.addEventListener('click',() => openViewer(project,preview));
     }
     closeButton.addEventListener('click',closeViewer);
