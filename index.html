@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Ivan Prozorov · Video & Editing. Commercial edits, beauty films and short-form brand videos.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NOTZkiCENZsi+UqlAibdduQYRrvOE1AGp2kS2nUR9aQ='; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#111311">
   <title>Ivan Prozorov · Projects</title>
   <style>
@@ -65,6 +67,40 @@
     }
     @media(max-width:359px) { .gallery { grid-template-columns:1fr; } .collection-count { font-size:9px; } h1 { font-size:46px; } }
     @media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
+
+    :root { scrollbar-gutter:stable; }
+    .project-content { cursor:pointer; }
+    .preview .play-icon { opacity:0; transition:opacity .18s,background .18s; pointer-events:none; }
+    .preview .duration { display:none; }
+    .preview:hover .play-icon, .preview:focus-visible .play-icon { opacity:1; }
+    .viewer-actions { display:flex; align-items:center; gap:8px; }
+    .viewer-fullscreen { width:44px; height:44px; display:grid; place-items:center; border:1px solid #62695e; border-radius:50%; background:#181d17; color:#f1f2eb; cursor:pointer; }
+    .viewer-fullscreen:hover, .viewer-fullscreen:focus-visible { background:var(--accent); color:#111311; }
+    .frame { transition:box-shadow .18s; }
+    .project-content:hover .frame, .project:focus-within .frame { box-shadow:0 0 0 2px var(--accent),0 8px 24px #0004; }
+    .project-content:hover h2, .project:focus-within h2 { color:var(--accent); }
+    .play-icon { width:auto; min-width:40px; height:40px; padding-inline:12px; gap:8px; grid-auto-flow:column; font-size:11px; font-weight:600; }
+    .viewer { position:fixed; inset:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none; border:0; padding:0; margin:0; background:#080a08; color:var(--accent); overflow:hidden; }
+    .viewer::backdrop { background:#080a08; }
+    .viewer-shell { width:100%; height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:12px; background:#080a08; padding: max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); }
+    .viewer-shell:fullscreen { width:100vw; height:100vh; }
+    .viewer-top { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .viewer-title { margin:0; color:#f1f2eb; font-size:14px; line-height:1.4; font-weight:500; }
+    .viewer-close, .viewer-retry { min-height:44px; border:1px solid #62695e; border-radius:30px; padding:10px 17px; background:#181d17; color:#f1f2eb; cursor:pointer; font:inherit; font-size:13px; }
+    .viewer-close { display:flex; align-items:center; gap:9px; flex-shrink:0; }
+    .viewer-close:hover, .viewer-close:focus-visible, .viewer-retry:hover { background:var(--accent); color:#111311; border-color:var(--accent); }
+    .viewer-canvas { min-height:0; min-width:0; display:grid; place-items:center; }
+    .viewer video { display:block; width:100%; height:100%; min-height:0; object-fit:contain; background:#080a08; }
+    .viewer-bottom { min-height:24px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:#b5bcb0; font-size:12px; }
+    .viewer-bottom p { margin:0; }
+    .viewer-status { color:#f1f2eb; }
+    @media(max-width:600px) {
+      .play-icon { width:auto; height:36px; min-width:36px; padding-inline:10px; gap:6px; }
+      .viewer-shell { padding-inline:max(12px,env(safe-area-inset-left)); gap:8px; }
+      .viewer-top { gap:12px; }
+      .viewer-title { font-size:12px; }
+      .viewer-bottom { font-size:11px; }
+    }
   </style>
 </head>
 <body>
@@ -81,7 +117,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Adobe · In the Creative Flow" hidden>
               <img src="adobe.jpg" width="700" height="1244" alt="Adobe · In the Creative Flow" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:33</span>
             </button>
           </div>
@@ -99,7 +135,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Hero film" hidden>
               <img src="icy-hero.jpg" width="700" height="394" alt="Maybelline New York · Super Stay Icy Tint · Hero film" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:20</span>
             </button>
           </div>
@@ -117,7 +153,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Samsung · Galaxy S25 Ultra" hidden>
               <img src="samsung.jpg" width="700" height="1244" alt="Samsung · Galaxy S25 Ultra" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:32</span>
             </button>
           </div>
@@ -135,7 +171,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Guerlain · Story 02" hidden>
               <img src="guerlain.jpg" width="700" height="1244" alt="Guerlain · Story 02" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:10</span>
             </button>
           </div>
@@ -153,7 +189,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Technology" hidden>
               <img src="icy-technology.jpg" width="700" height="1244" alt="Maybelline New York · Super Stay Icy Tint · Technology" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:15</span>
             </button>
           </div>
@@ -171,7 +207,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play On · Trinity / 01" hidden>
               <img src="on.jpg" width="700" height="1244" alt="On · Trinity / 01" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:17</span>
             </button>
           </div>
@@ -189,7 +225,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Shade range" hidden>
               <img src="icy-shades.jpg" width="700" height="394" alt="Maybelline New York · Super Stay Icy Tint · Shade range" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:15</span>
             </button>
           </div>
@@ -207,7 +243,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Lancôme · Beauty in the Details" hidden>
               <img src="lancome.jpg" width="700" height="1244" alt="Lancôme · Beauty in the Details" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:11</span>
             </button>
           </div>
@@ -225,7 +261,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Social cut A7" hidden>
               <img src="icy-social-a7.jpg" width="700" height="1244" alt="Maybelline New York · Super Stay Icy Tint · Social cut A7" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:15</span>
             </button>
           </div>
@@ -243,7 +279,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Kiehl’s × Milk · Brand Film" hidden>
               <img src="milk.jpg" width="700" height="1244" alt="Kiehl’s × Milk · Brand Film" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">1:07</span>
             </button>
           </div>
@@ -261,7 +297,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Applicator" hidden>
               <img src="icy-applicator.jpg" width="700" height="394" alt="Maybelline New York · Super Stay Icy Tint · Applicator" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:10</span>
             </button>
           </div>
@@ -279,7 +315,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Kiehl’s · Skincare / 02" hidden>
               <img src="kiehls.jpg" width="700" height="1244" alt="Kiehl’s · Skincare / 02" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:14</span>
             </button>
           </div>
@@ -297,7 +333,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Social cut B3" hidden>
               <img src="icy-social-b3.jpg" width="700" height="1244" alt="Maybelline New York · Super Stay Icy Tint · Social cut B3" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:15</span>
             </button>
           </div>
@@ -315,7 +351,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Low transfer" hidden>
               <img src="icy-transfer.jpg" width="700" height="394" alt="Maybelline New York · Super Stay Icy Tint · Low transfer" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:10</span>
             </button>
           </div>
@@ -333,7 +369,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Stain performance" hidden>
               <img src="icy-stain-vertical.jpg" width="700" height="1244" alt="Maybelline New York · Super Stay Icy Tint · Stain performance" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:10</span>
             </button>
           </div>
@@ -351,7 +387,7 @@
             </video>
             <button class="preview" type="button" aria-label="Play Maybelline New York · Super Stay Icy Tint · Social hero" hidden>
               <img src="icy-social-hero.jpg" width="700" height="394" alt="Maybelline New York · Super Stay Icy Tint · Social hero" decoding="async">
-              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg></span>
+              <span class="play-icon" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6L1 1Z"/></svg><span>Play</span></span>
               <span class="duration" aria-hidden="true">0:15</span>
             </button>
           </div>
@@ -364,6 +400,23 @@
     </section>
   </main>
   <footer class="shell"><span>Ivan Prozorov</span><span>Video &amp; Editing</span></footer>
+  <dialog id="video-viewer" class="viewer" aria-labelledby="viewer-title" aria-describedby="viewer-help">
+    <div class="viewer-shell" id="viewer-shell">
+      <div class="viewer-top">
+        <h2 id="viewer-title" class="viewer-title">Project video</h2>
+        <div class="viewer-actions">
+          <button type="button" class="viewer-fullscreen" id="viewer-fullscreen" aria-label="Enter fullscreen" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2H2v4m10-4h4v4M2 12v4h4m10-4v4h-4"/></svg></button>
+          <button type="button" class="viewer-close" id="viewer-close" aria-label="Close video" autofocus><span aria-hidden="true">✕</span> Close</button>
+        </div>
+      </div>
+      <div class="viewer-canvas"><video id="viewer-video" controls playsinline preload="none" aria-label="Project video"></video></div>
+      <div class="viewer-bottom">
+        <p id="viewer-help">Close to return to projects</p>
+        <p id="viewer-status" class="viewer-status" role="status" aria-live="polite"></p>
+        <button type="button" class="viewer-retry" id="viewer-retry" hidden>Retry video</button>
+      </div>
+    </div>
+  </dialog>
   <script>
     const gallery = document.querySelector('.gallery');
     const projects = [...gallery.querySelectorAll('.project')];
@@ -386,29 +439,103 @@
       projects.forEach(project => observer.observe(project.querySelector('.project-content')));
       layout();
     }
-    for (const frame of document.querySelectorAll('.frame')) {
-      const video = frame.querySelector('video');
+    const viewer = document.querySelector('#video-viewer');
+    const shell = document.querySelector('#viewer-shell');
+    const player = document.querySelector('#viewer-video');
+    const closeButton = document.querySelector('#viewer-close');
+    const retryButton = document.querySelector('#viewer-retry');
+    const fullscreenButton = document.querySelector('#viewer-fullscreen');
+    const status = document.querySelector('#viewer-status');
+    const title = document.querySelector('#viewer-title');
+    // Only these local, published clips may be opened; URL parameters never select media.
+    const allowedClips = new Set(['adobe','icy-hero','samsung','guerlain','icy-technology','on','icy-shades','lancome','icy-social-a7','milk','icy-applicator','kiehls','icy-social-b3','icy-transfer','icy-stain-vertical','icy-social-hero']);
+    let opener = null;
+    let pagePosition = { x:0, y:0 };
+    let bodyStyle = null;
+    let nativeSession = false;
+
+    function startPlayback() {
+      status.textContent = 'Loading video…';
+      retryButton.hidden = true;
+      const playing = player.play();
+      if (playing) playing.catch(() => {
+        if (viewer.open && !player.error) status.textContent = 'Press Play in the video controls to start.';
+      });
+    }
+
+    function openViewer(project, preview) {
+      const slug = project.dataset.project;
+      if (!allowedClips.has(slug) || viewer.open) return;
+      opener = preview;
+      pagePosition = { x:window.scrollX, y:window.scrollY };
+      bodyStyle = { position:document.body.style.position, top:document.body.style.top, left:document.body.style.left, width:document.body.style.width, overflow:document.body.style.overflow };
+      Object.assign(document.body.style, { position:'fixed', top:-pagePosition.y+'px', left:-pagePosition.x+'px', width:'100%', overflow:'hidden' });
+      const label = project.querySelector('h2').textContent + ' · ' + project.querySelector('.caption p').textContent;
+      title.textContent = label;
+      player.setAttribute('aria-label', label);
+      player.poster = new URL(slug+'.jpg',window.location.href).href;
+      player.src = new URL(slug+'.mp4',window.location.href).href;
+      viewer.showModal();
+      closeButton.focus({ preventScroll:true });
+      startPlayback();
+
+    }
+
+    async function closeViewer() {
+      if (!viewer.open) return;
+      nativeSession = false;
+      player.pause();
+      player.removeAttribute('src');
+      player.removeAttribute('poster');
+      player.load();
+      status.textContent = '';
+      retryButton.hidden = true;
+      viewer.close();
+      Object.assign(document.body.style,bodyStyle);
+      window.scrollTo(pagePosition.x,pagePosition.y);
+      if (document.fullscreenElement && shell.contains(document.fullscreenElement)) {
+        await document.exitFullscreen().catch(() => {});
+      }
+      if (!viewer.open) {
+        window.scrollTo(pagePosition.x,pagePosition.y);
+        if (opener && opener.isConnected) opener.focus({ preventScroll:true });
+      }
+    }
+
+    for (const project of projects) {
+      const frame = project.querySelector('.frame');
       const preview = frame.querySelector('.preview');
       frame.classList.add('enhanced');
       preview.hidden = false;
-      preview.addEventListener('click', () => {
-        document.querySelectorAll('video').forEach(other => { if (other !== video) other.pause(); });
-        frame.classList.add('started');
-        preview.hidden = true;
-        video.focus({preventScroll:true});
-        if (video.ended) video.currentTime = 0;
-        video.play().catch(() => { /* Native controls remain available to retry playback. */ });
-      });
-      video.addEventListener('ended', () => {
-        frame.classList.remove('started');
-        preview.hidden = false;
+      project.addEventListener('click',() => openViewer(project,preview));
+    }
+    closeButton.addEventListener('click',closeViewer);
+    if (document.fullscreenEnabled && typeof shell.requestFullscreen === 'function') {
+      fullscreenButton.hidden = false;
+      fullscreenButton.addEventListener('click',() => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else shell.requestFullscreen({navigationUI:'hide'}).catch(() => {});
       });
     }
-    document.addEventListener('play', event => {
+    viewer.addEventListener('cancel',event => { event.preventDefault(); closeViewer(); });
+    shell.addEventListener('click',event => {
+      if (event.target === shell || event.target.classList.contains('viewer-canvas')) closeViewer();
+    });
+    document.addEventListener('fullscreenchange',() => {
+      const active = document.fullscreenElement;
+      if (active && (active === shell || shell.contains(active))) nativeSession = true;
+      else if (nativeSession && !active) { nativeSession = false; closeViewer(); }
+    });
+    player.addEventListener('playing',() => { status.textContent = ''; retryButton.hidden = true; });
+    player.addEventListener('error',() => {
+      if (viewer.open) { status.textContent = 'Video could not load. Please try again.'; retryButton.hidden = false; }
+    });
+    retryButton.addEventListener('click',() => { player.load(); startPlayback(); });
+    document.addEventListener('play',event => {
       if (event.target.tagName === 'VIDEO') {
         document.querySelectorAll('video').forEach(video => { if (video !== event.target) video.pause(); });
       }
-    }, true);
+    },true);
   </script>
 </body>
 </html>
